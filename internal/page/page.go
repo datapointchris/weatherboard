@@ -28,8 +28,9 @@ import (
 //go:embed dist
 var dist embed.FS
 
-// Marker is the empty data tag in the page that HTML fills with the reading.
-const Marker = `<script id="weatherboard-data" type="application/json"></script>`
+// Marker is the comment in the page that HTML replaces with the data tag. A formatter rewraps a
+// tag's attributes and leaves a comment alone, so the marker survives formatting.
+const Marker = `<!-- weatherboard-data -->`
 
 // Data holds the reading, the theme and the tables for the page, inlined as JSON.
 type Data struct {
@@ -57,15 +58,15 @@ func HTML(d Data) ([]byte, error) {
 		return nil, err
 	}
 	if !bytes.Contains(page, []byte(Marker)) {
-		return nil, errors.New("the embedded page has no data tag, so it cannot show a reading")
+		return nil, errors.New("the embedded page has no data marker, so it cannot show a reading")
 	}
 	data, err := json.Marshal(d)
 	if err != nil {
 		return nil, err
 	}
-	filled := bytes.TrimSuffix([]byte(Marker), []byte("</script>"))
-	filled = append(append(filled, data...), "</script>"...)
-	return bytes.Replace(page, []byte(Marker), filled, 1), nil
+	tag := append([]byte(`<script id="weatherboard-data" type="application/json">`), data...)
+	tag = append(tag, "</script>"...)
+	return bytes.Replace(page, []byte(Marker), tag, 1), nil
 }
 
 // Serve serves page on 127.0.0.1 at a random path, runs the window that window builds for its

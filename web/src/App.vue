@@ -12,17 +12,17 @@
     <footer>
       <span
         v-if="data.stale"
-        class="stale"
-        >stale · last reading {{ fetched }}</span
-      >
+        class="stale">
+        stale · last reading {{ fetched }}
+      </span>
       <span v-else>updated {{ fetched }}</span>
       ·
       <a
         href="https://open-meteo.com/"
         target="_blank"
-        rel="noopener"
-        >{{ data.reading.credit }}</a
-      >
+        rel="noopener">
+        {{ data.reading.credit }}
+      </a>
     </footer>
   </main>
 </template>

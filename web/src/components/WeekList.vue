@@ -7,9 +7,9 @@
       <span class="name">{{ index === 0 ? 'Today' : at(day.time, data.reading.offset, weekday) }}</span>
       <span
         class="glyph"
-        :style="{ color: paint(conditionColor(icon(data, day.icon).condition)) }"
-        >{{ icon(data, day.icon).glyph }}</span
-      >
+        :style="{ color: paint(conditionColor(icon(data, day.icon).condition)) }">
+        {{ icon(data, day.icon).glyph }}
+      </span>
       <span class="summary">{{ day.summary }}</span>
       <span class="precip">{{ day.precip >= shownChance ? `${umbrella} ${percent(day.precip)}` : '' }}</span>
       <span class="low">{{ degrees(day.low) }}</span>
@@ -44,7 +44,7 @@ const span = computed(() => {
 
 function position(t: number): string {
   const { low, high } = span.value
-  return `${(Math.min(high, Math.max(low, t)) - low) / Math.max(1, high - low) * 100}%`
+  return `${((Math.min(high, Math.max(low, t)) - low) / Math.max(1, high - low)) * 100}%`
 }
 
 function rangeStyle(day: Day): Record<string, string> {

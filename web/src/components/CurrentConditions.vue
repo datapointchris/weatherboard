@@ -3,9 +3,9 @@
     <div class="headline">
       <span
         class="glyph"
-        :style="{ color: paint(conditionColor(sky.condition)) }"
-        >{{ sky.glyph }}</span
-      >
+        :style="{ color: paint(conditionColor(sky.condition)) }">
+        {{ sky.glyph }}
+      </span>
       <span class="temperature">{{ degrees(current.temperature) }}</span>
       <div class="conditions">
         <div class="sky">{{ current.summary }}</div>
@@ -28,15 +28,15 @@
       <div class="row muted">
         <span
           class="small-glyph"
-          :style="{ color: paint('yellow') }"
-          >{{ sunriseGlyph }}</span
-        >
+          :style="{ color: paint('yellow') }">
+          {{ sunriseGlyph }}
+        </span>
         <span>{{ at(today.sunrise, reading.offset, clock) }}</span>
         <span
           class="small-glyph"
-          :style="{ color: paint('orange') }"
-          >{{ sunsetGlyph }}</span
-        >
+          :style="{ color: paint('orange') }">
+          {{ sunsetGlyph }}
+        </span>
         <span>{{ at(today.sunset, reading.offset, clock) }}</span>
       </div>
     </div>
@@ -84,6 +84,7 @@ const today = computed(() => props.data.reading.days[0])
   font-size: 3.4em;
   font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.08em;
 }
 .sky {
   font-size: 1.3em;

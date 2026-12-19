@@ -181,17 +181,20 @@
       :class="{ flipped: xAt(hovered!) > width * 0.6 }"
       :style="{ left: `${(xAt(hovered!) / width) * 100}%` }">
       <div class="when">{{ at(hoveredHour.time, reading.offset, weekday) }} {{ at(hoveredHour.time, reading.offset, hourOnly) }}</div>
-      <div>
-        <span :style="{ color: paint(conditionColor(icon(data, hoveredHour.icon).condition)) }">{{ icon(data, hoveredHour.icon).glyph }}</span>
-        {{ hoveredHour.summary }}
+      <div class="line">
+        <span :style="{ color: paint(conditionColor(icon(data, hoveredHour.icon).condition)) }">
+          {{ icon(data, hoveredHour.icon).glyph }}
+        </span>
+        <span>{{ hoveredHour.summary }}</span>
       </div>
-      <div>
+      <div class="line">
         <b :style="{ color: paint(temperatureColor(data, hoveredHour.temperature)) }">{{ degrees(hoveredHour.temperature) }}</b>
-        <span class="muted"> feels {{ degrees(hoveredHour.feels_like) }}</span>
+        <span class="muted">feels {{ degrees(hoveredHour.feels_like) }}</span>
       </div>
-      <div>
+      <div class="line">
         <span :style="{ color: paint('blue') }">precip {{ percent(hoveredHour.precip) }}</span>
-        <span class="muted"> · wind {{ Math.round(hoveredHour.wind) }} {{ reading.wind_unit }}</span>
+        <span class="muted">·</span>
+        <span class="muted">wind {{ Math.round(hoveredHour.wind) }} {{ reading.wind_unit }}</span>
       </div>
     </div>
   </div>
@@ -200,32 +203,21 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { smoothPath, ticks, type Point } from '../chart-geometry'
-import {
-  at,
-  conditionColor,
-  degrees,
-  hourOnly,
-  icon,
-  paint,
-  percent,
-  temperatureColor,
-  weekday,
-  type ForecastData,
-} from '../forecast'
+import { at, conditionColor, degrees, hourOnly, icon, paint, percent, temperatureColor, weekday, type ForecastData } from '../forecast'
 
 const props = defineProps<{ data: ForecastData }>()
 
 // The chart draws in viewBox units and scales with the window's width.
 const width = 1000
-const height = 400
+const height = 340
 const left = 72
 const right = 984
-const skyY = 30
-const dayLabelY = 62
-const top = 86
-const bottom = 262
-const precipTop = 284
-const precipBottom = 350
+const skyY = 28
+const dayLabelY = 56
+const top = 78
+const bottom = 224
+const precipTop = 242
+const precipBottom = 294
 
 const reading = computed(() => props.data.reading)
 const hours = computed(() => props.data.reading.hours)
@@ -256,9 +248,7 @@ function yOf(temperature: number): number {
 
 const temperaturePath = computed(() => smoothPath(hours.value.map((h, i): Point => [xAt(i), yOf(h.temperature)])))
 const feelsPath = computed(() => smoothPath(hours.value.map((h, i): Point => [xAt(i), yOf(h.feels_like)])))
-const areaPath = computed(() =>
-  temperaturePath.value ? `${temperaturePath.value} L${right},${bottom} L${left},${bottom} Z` : '',
-)
+const areaPath = computed(() => (temperaturePath.value ? `${temperaturePath.value} L${right},${bottom} L${left},${bottom} Z` : ''))
 
 // stops color the line by temperature from the top of the chart down.
 const stops = computed(() => {
@@ -445,5 +435,10 @@ svg {
 }
 .when {
   color: var(--fg-muted);
+}
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
 }
 </style>

@@ -65,7 +65,7 @@ func Render(r reading.Reading, stale bool, t theme.Theme) Output {
 func (c card) tooltip(stale bool) string {
 	r := c.r
 	lines := []string{
-		fmt.Sprintf(`<span size="%s">%s  <b>%s</b></span>`, headlineSize, c.glyph(r.Current.Icon), degrees(r.Current.Temperature)),
+		fmt.Sprintf(`<span size=%q>%s  <b>%s</b></span>`, headlineSize, c.glyph(r.Current.Icon), degrees(r.Current.Temperature)),
 		fmt.Sprintf("<b>%s</b> · feels %s · wind %d %s", html.EscapeString(r.Current.Summary),
 			degrees(r.Current.FeelsLike), int(math.Round(r.Current.Wind)), html.EscapeString(r.WindUnit)),
 	}
@@ -81,9 +81,9 @@ func (c card) tooltip(stale bool) string {
 		lines = append(lines, "")
 		lines = append(lines, c.week(days)...)
 	}
-	lines = append(lines, "", fmt.Sprintf(`<span size="%s">%s%s</span>`, footerSize, c.updated(stale),
+	lines = append(lines, "", fmt.Sprintf(`<span size=%q>%s%s</span>`, footerSize, c.updated(stale),
 		c.paint("fg-muted", " · "+html.EscapeString(r.Credit))))
-	return fmt.Sprintf(`<span size="%s">%s</span>`, cardSize, strings.Join(lines, "\n"))
+	return fmt.Sprintf(`<span size=%q>%s</span>`, cardSize, strings.Join(lines, "\n"))
 }
 
 // sparkline draws the hours' temperatures two rows tall, then their chance of precipitation, then
@@ -198,7 +198,7 @@ func (c card) paint(name, text string) string {
 	if !ok {
 		return text
 	}
-	return fmt.Sprintf(`<span foreground="%s">%s</span>`, color, text)
+	return fmt.Sprintf(`<span foreground=%q>%s</span>`, color, text)
 }
 
 // at formats a Unix time on the place's clock.

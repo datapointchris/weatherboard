@@ -18,7 +18,7 @@ import (
 const (
 	windowName   = "weatherboard"
 	windowWidth  = 1120
-	windowHeight = 900
+	windowHeight = 960
 )
 
 func openCommand() *cobra.Command {
@@ -49,7 +49,7 @@ focuses it.`,
 				return err
 			}
 			return page.Serve(cmd.Context(), html, func(url string) *exec.Cmd {
-				window := exec.Command(webviewrs, "-n", windowName, "-t", windowName, "--dark", "--close-on-blur",
+				window := exec.CommandContext(cmd.Context(), webviewrs, "-n", windowName, "-t", windowName, "--dark", "--close-on-blur",
 					"--width", strconv.Itoa(windowWidth), "--height", strconv.Itoa(windowHeight), url)
 				window.Stdout, window.Stderr = os.Stdout, os.Stderr
 				return window

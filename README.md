@@ -71,7 +71,7 @@ hl.window_rule({
   match = { title = '^(weatherboard)$' },
   float = true,
   center = true,
-  size = 'monitor_w*0.42 monitor_h*0.62',
+  size = 'monitor_w*0.42 monitor_h*0.68',
 })
 ```
 

@@ -13,7 +13,7 @@
     <h1>weatherboard</h1>
     <p>This build of weatherboard was made without its page. <code>npm run build</code> in <code>web/</code> makes it, and <code>weatherboard show</code> prints the same forecast as text.</p>
     <pre id="reading"></pre>
-    <script id="weatherboard-data" type="application/json"></script>
+    <!-- weatherboard-data -->
     <script>
       const data = JSON.parse(document.getElementById("weatherboard-data").textContent);
       document.getElementById("reading").textContent = JSON.stringify(data.reading, null, 2);
