@@ -1,0 +1,71 @@
+/* Colors for a desktop with no waybar theme. weatherboard sets each theme color over these. */
+:root {
+  --bg: #1c1e24;
+  --bg-dark: #15161b;
+  --bg-highlight: #272b34;
+  --fg: #e2dfd4;
+  --fg-muted: #7f828a;
+  --border: #3b3f4b;
+  --red: #e5807f;
+  --orange: #eda06f;
+  --yellow: #e6c98a;
+  --green: #a2cf88;
+  --cyan: #80c6bc;
+  --blue: #89aeea;
+  --magenta: #c79ee2;
+  --font: ui-monospace, monospace;
+
+  color-scheme: dark;
+  font-size: clamp(13px, min(1.45vw, 1.75vh), 26px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  line-height: 1.35;
+}
+
+.board {
+  display: grid;
+  gap: 1.1em;
+  padding: 1.3em 1.6em 1em;
+}
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.8em 1.1em 0.9em;
+}
+
+.panel h2 {
+  margin: 0 0 0.5em;
+  font-size: 0.85em;
+  font-weight: 400;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.muted {
+  color: var(--fg-muted);
+}
+
+footer {
+  color: var(--fg-muted);
+  font-size: 0.85em;
+}
+
+footer a {
+  color: inherit;
+}
+
+.stale {
+  color: var(--orange);
+}

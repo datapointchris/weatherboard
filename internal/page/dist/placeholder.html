@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark light" />
+    <title>weatherboard</title>
+    <style>
+      body { font-family: monospace; margin: 2rem; }
+      pre { white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>weatherboard</h1>
+    <p>This build of weatherboard was made without its page. <code>npm run build</code> in <code>web/</code> makes it, and <code>weatherboard show</code> prints the same forecast as text.</p>
+    <pre id="reading"></pre>
+    <script id="weatherboard-data" type="application/json"></script>
+    <script>
+      const data = JSON.parse(document.getElementById("weatherboard-data").textContent);
+      document.getElementById("reading").textContent = JSON.stringify(data.reading, null, 2);
+    </script>
+  </body>
+</html>

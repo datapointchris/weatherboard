@@ -1,0 +1,9 @@
+# What go build ./cmd/weatherboard and goreleaser leave in the checkout.
+/weatherboard
+/dist/
+
+# The web build writes the page where go:embed reads it, beside the committed placeholder.
+/internal/page/dist/*
+!/internal/page/dist/placeholder.html
+
+node_modules/

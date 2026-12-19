@@ -1,0 +1,257 @@
+// Package openmeteo reads a forecast from Open-Meteo, which needs no key, and maps it to a reading.
+// It is the only code that knows Open-Meteo's request and response.
+package openmeteo
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"strconv"
+	"time"
+
+	"github.com/datapointchris/weatherboard/internal/config"
+	"github.com/datapointchris/weatherboard/internal/icon"
+	"github.com/datapointchris/weatherboard/internal/reading"
+)
+
+// Endpoint is Open-Meteo's forecast API.
+const Endpoint = "https://api.open-meteo.com/v1/forecast"
+
+// Credit is the attribution that Open-Meteo's CC BY 4.0 license asks a display to carry.
+const Credit = "Weather data by Open-Meteo.com"
+
+// Hours and Days are how far ahead a reading reaches.
+const (
+	Hours = 48
+	Days  = 7
+)
+
+// URL is the request for cfg's place and units at endpoint.
+func URL(endpoint string, cfg config.Config) string {
+	q := url.Values{}
+	q.Set("latitude", strconv.FormatFloat(cfg.Latitude, 'f', -1, 64))
+	q.Set("longitude", strconv.FormatFloat(cfg.Longitude, 'f', -1, 64))
+	q.Set("current", "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day")
+	q.Set("hourly", "temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,is_day")
+	q.Set("daily", "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset")
+	q.Set("forecast_hours", strconv.Itoa(Hours))
+	q.Set("forecast_days", strconv.Itoa(Days))
+	q.Set("timezone", "auto")
+	q.Set("timeformat", "unixtime")
+	if cfg.Units == config.Imperial {
+		q.Set("temperature_unit", "fahrenheit")
+		q.Set("wind_speed_unit", "mph")
+		q.Set("precipitation_unit", "inch")
+	}
+	return endpoint + "?" + q.Encode()
+}
+
+// Read asks endpoint for cfg's forecast and maps the answer to a reading fetched at now.
+func Read(ctx context.Context, client *http.Client, endpoint string, cfg config.Config, now time.Time) (reading.Reading, error) {
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, URL(endpoint, cfg), nil)
+	if err != nil {
+		return reading.Reading{}, err
+	}
+	answer, err := client.Do(request)
+	if err != nil {
+		return reading.Reading{}, fmt.Errorf("ask Open-Meteo: %w", err)
+	}
+	defer func() { _ = answer.Body.Close() }()
+	body, err := io.ReadAll(io.LimitReader(answer.Body, 4<<20))
+	if err != nil {
+		return reading.Reading{}, fmt.Errorf("read Open-Meteo's answer: %w", err)
+	}
+	if answer.StatusCode != http.StatusOK {
+		var refusal struct {
+			Reason string `json:"reason"`
+		}
+		_ = json.Unmarshal(body, &refusal)
+		return reading.Reading{}, fmt.Errorf("Open-Meteo answered %s: %s", answer.Status, refusal.Reason)
+	}
+	var parsed response
+	if err := json.Unmarshal(body, &parsed); err != nil {
+		return reading.Reading{}, fmt.Errorf("Open-Meteo's answer is not the forecast shape: %w", err)
+	}
+	return parsed.toReading(cfg, now)
+}
+
+type response struct {
+	Timezone         string `json:"timezone"`
+	UTCOffsetSeconds int64  `json:"utc_offset_seconds"`
+	Current          *struct {
+		Time          int64   `json:"time"`
+		Temperature   float64 `json:"temperature_2m"`
+		FeelsLike     float64 `json:"apparent_temperature"`
+		Humidity      float64 `json:"relative_humidity_2m"`
+		Code          int     `json:"weather_code"`
+		Wind          float64 `json:"wind_speed_10m"`
+		Gusts         float64 `json:"wind_gusts_10m"`
+		WindDirection float64 `json:"wind_direction_10m"`
+		IsDay         int     `json:"is_day"`
+	} `json:"current"`
+	Hourly struct {
+		Time        []int64    `json:"time"`
+		Temperature []float64  `json:"temperature_2m"`
+		FeelsLike   []float64  `json:"apparent_temperature"`
+		Precip      []*float64 `json:"precipitation_probability"`
+		Code        []int      `json:"weather_code"`
+		Wind        []float64  `json:"wind_speed_10m"`
+		IsDay       []int      `json:"is_day"`
+	} `json:"hourly"`
+	Daily struct {
+		Time         []int64    `json:"time"`
+		Code         []int      `json:"weather_code"`
+		High         []float64  `json:"temperature_2m_max"`
+		Low          []float64  `json:"temperature_2m_min"`
+		Precip       []*float64 `json:"precipitation_probability_max"`
+		PrecipAmount []float64  `json:"precipitation_sum"`
+		Wind         []float64  `json:"wind_speed_10m_max"`
+		UVIndex      []float64  `json:"uv_index_max"`
+		Sunrise      []int64    `json:"sunrise"`
+		Sunset       []int64    `json:"sunset"`
+	} `json:"daily"`
+}
+
+func (p response) toReading(cfg config.Config, now time.Time) (reading.Reading, error) {
+	if p.Current == nil || len(p.Hourly.Time) == 0 || len(p.Daily.Time) == 0 {
+		return reading.Reading{}, fmt.Errorf("Open-Meteo's answer has no current, hourly or daily block")
+	}
+	r := reading.Reading{
+		Fetched:         now.Unix(),
+		Latitude:        cfg.Latitude,
+		Longitude:       cfg.Longitude,
+		Units:           cfg.Units,
+		TemperatureUnit: "°C",
+		WindUnit:        "km/h",
+		PrecipUnit:      "mm",
+		Timezone:        p.Timezone,
+		Offset:          p.UTCOffsetSeconds,
+		Credit:          Credit,
+		Current: reading.Current{
+			Time:          p.Current.Time,
+			Icon:          iconOf(p.Current.Code, p.Current.IsDay),
+			Summary:       summaryOf(p.Current.Code),
+			Temperature:   p.Current.Temperature,
+			FeelsLike:     p.Current.FeelsLike,
+			Humidity:      p.Current.Humidity,
+			Wind:          p.Current.Wind,
+			Gusts:         p.Current.Gusts,
+			WindDirection: p.Current.WindDirection,
+		},
+	}
+	if cfg.Units == config.Imperial {
+		r.TemperatureUnit, r.WindUnit, r.PrecipUnit = "°F", "mph", "in"
+	}
+	h := p.Hourly
+	for i, t := range h.Time {
+		code := at(h.Code, i)
+		r.Hours = append(r.Hours, reading.Hour{
+			Time:        t,
+			Icon:        iconOf(code, at(h.IsDay, i)),
+			Summary:     summaryOf(code),
+			Temperature: at(h.Temperature, i),
+			FeelsLike:   at(h.FeelsLike, i),
+			Precip:      chance(at(h.Precip, i)),
+			Wind:        at(h.Wind, i),
+		})
+	}
+	d := p.Daily
+	for i, t := range d.Time {
+		code := at(d.Code, i)
+		r.Days = append(r.Days, reading.Day{
+			Time:         t,
+			Icon:         iconOf(code, 1),
+			Summary:      summaryOf(code),
+			High:         at(d.High, i),
+			Low:          at(d.Low, i),
+			Precip:       chance(at(d.Precip, i)),
+			PrecipAmount: at(d.PrecipAmount, i),
+			Wind:         at(d.Wind, i),
+			UVIndex:      at(d.UVIndex, i),
+			Sunrise:      at(d.Sunrise, i),
+			Sunset:       at(d.Sunset, i),
+		})
+	}
+	return r, nil
+}
+
+// at is the slice's value at i, or its zero value where Open-Meteo sent a shorter series.
+func at[T any](values []T, i int) T {
+	var zero T
+	if i < len(values) {
+		return values[i]
+	}
+	return zero
+}
+
+// chance turns Open-Meteo's percentage into a fraction, reading a missing value as no chance.
+func chance(percent *float64) float64 {
+	if percent == nil {
+		return 0
+	}
+	return *percent / 100
+}
+
+type code struct {
+	summary string
+	icon    string
+}
+
+// codes is every WMO weather code that Open-Meteo documents.
+var codes = map[int]code{
+	0:  {"Clear sky", "clear"},
+	1:  {"Mainly clear", "clear"},
+	2:  {"Partly cloudy", "partly-cloudy"},
+	3:  {"Overcast", "cloudy"},
+	45: {"Fog", "fog"},
+	48: {"Freezing fog", "fog"},
+	51: {"Light drizzle", "rain"},
+	53: {"Moderate drizzle", "rain"},
+	55: {"Dense drizzle", "rain"},
+	56: {"Light freezing drizzle", "sleet"},
+	57: {"Dense freezing drizzle", "sleet"},
+	61: {"Slight rain", "rain"},
+	63: {"Moderate rain", "rain"},
+	65: {"Heavy rain", "rain"},
+	66: {"Light freezing rain", "sleet"},
+	67: {"Heavy freezing rain", "sleet"},
+	71: {"Slight snowfall", "snow"},
+	73: {"Moderate snowfall", "snow"},
+	75: {"Heavy snowfall", "snow"},
+	77: {"Snow grains", "snow"},
+	80: {"Slight rain showers", "rain"},
+	81: {"Moderate rain showers", "rain"},
+	82: {"Violent rain showers", "rain"},
+	85: {"Slight snow showers", "snow"},
+	86: {"Heavy snow showers", "snow"},
+	95: {"Thunderstorm", "thunderstorm"},
+	96: {"Thunderstorm with slight hail", "thunderstorm"},
+	97: {"Heavy thunderstorm", "thunderstorm"},
+	99: {"Thunderstorm with heavy hail", "thunderstorm"},
+}
+
+func summaryOf(weatherCode int) string {
+	if c, ok := codes[weatherCode]; ok {
+		return c.summary
+	}
+	return "Unknown"
+}
+
+// iconOf gives clear and partly cloudy a day or a night glyph from isDay.
+func iconOf(weatherCode, isDay int) string {
+	c, ok := codes[weatherCode]
+	if !ok {
+		return icon.None
+	}
+	switch c.icon {
+	case "clear", "partly-cloudy":
+		if isDay == 1 {
+			return c.icon + "-day"
+		}
+		return c.icon + "-night"
+	}
+	return c.icon
+}
