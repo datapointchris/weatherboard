@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/datapointchris/goclikit"
 	"github.com/spf13/cobra"
 
 	"github.com/datapointchris/weatherboard/internal/config"
@@ -14,16 +15,12 @@ longitude = 13.41    # decimal degrees, east positive
 units = "metric"     # or "imperial"; metric when unset`
 
 func configCommand() *cobra.Command {
-	command := &cobra.Command{
+	command := goclikit.AsNamespace(&cobra.Command{
 		Use:   "config",
 		Short: "Name the config file and show what it sets",
 		Example: `  weatherboard config show   the place and units the forecast uses
   weatherboard config path   where to write latitude, longitude and units`,
-		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			return cmd.Help()
-		},
-	}
+	})
 	command.AddCommand(&cobra.Command{
 		Use:     "path",
 		Short:   "Print the config file's path, whether or not it exists",

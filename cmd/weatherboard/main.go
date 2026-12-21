@@ -69,7 +69,7 @@ func exitCode(err error, stderr io.Writer) int {
 }
 
 func rootCommand() *cobra.Command {
-	root := &cobra.Command{
+	root := goclikit.AsNamespace(&cobra.Command{
 		Use:   "weatherboard",
 		Short: "The weather from Open-Meteo as a waybar pill, and the forecast in a window",
 		Long: `weatherboard reads the forecast for one place from Open-Meteo, which needs no key.
@@ -87,11 +87,7 @@ is shown as stale for up to 3 hours.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Version:       buildVersion(),
-		Args:          cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			return cmd.Help()
-		},
-	}
+	})
 	root.SetVersionTemplate("weatherboard {{.Version}}\n")
 	// Registered here because cobra's own version flag takes -v.
 	root.Flags().Bool("version", false, "print the version")
