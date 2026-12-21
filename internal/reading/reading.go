@@ -84,7 +84,8 @@ type Store struct {
 	Reuse time.Duration
 	Keep  time.Duration
 	Now   func() time.Time
-	// Warn receives a failure to keep a reading, which costs the next run a request.
+	// Warn receives a failure that still leaves a reading to show: a request that failed while a
+	// stale reading stands in, or a reading that could not be kept.
 	Warn io.Writer
 }
 
@@ -117,6 +118,7 @@ func (s Store) Get(ctx context.Context, cfg config.Config, fetch func(context.Co
 		return fresh, false, nil
 	}
 	if usable && age < s.Keep {
+		_, _ = fmt.Fprintf(s.Warn, "weatherboard: showing the last reading as stale, because the request failed: %v\n", err)
 		return kept, true, nil
 	}
 	return Reading{}, false, err
