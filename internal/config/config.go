@@ -8,6 +8,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
+	"strings"
 
 	"github.com/BurntSushi/toml"
 )
@@ -64,14 +66,30 @@ func Path() string {
 	return filepath.Join(ConfigHome(), "weatherboard", "config.toml")
 }
 
-// Load reads the file at path. A missing file, or one without both coordinates, is ErrNoPlace.
+// knownKeys is every key the file takes, read from file's tags.
+func knownKeys() []string {
+	fields := reflect.TypeFor[file]()
+	keys := make([]string, fields.NumField())
+	for i := range keys {
+		keys[i] = fields.Field(i).Tag.Get("toml")
+	}
+	return keys
+}
+
+// Load reads the file at path. A missing file, or one without both coordinates, is ErrNoPlace. A
+// key that the file does not take is refused before the place is checked, because a misspelled
+// latitude is a wrong key rather than a missing place.
 func Load(path string) (Config, error) {
 	var raw file
-	if _, err := toml.DecodeFile(path, &raw); err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			return Config{}, ErrNoPlace
-		}
+	meta, err := toml.DecodeFile(path, &raw)
+	if errors.Is(err, fs.ErrNotExist) {
+		return Config{}, ErrNoPlace
+	}
+	if err != nil {
 		return Config{}, fmt.Errorf("read %s: %w", path, err)
+	}
+	if unknown := meta.Undecoded(); len(unknown) > 0 {
+		return Config{}, fmt.Errorf("unknown key %q in %s; known keys: %s", unknown[0].String(), path, strings.Join(knownKeys(), ", "))
 	}
 	if raw.Latitude == nil || raw.Longitude == nil {
 		return Config{}, ErrNoPlace
