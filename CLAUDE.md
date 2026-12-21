@@ -25,8 +25,8 @@ TypeScript, built to one HTML file in `internal/page/dist`.
 - **Every display carries Open-Meteo's credit.** Its data is CC BY 4.0. The reading holds the
   credit, so a provider change brings its own.
 - **The tooltip's sizes are each a share of the label's font.** Pango measures a percentage
-  size against the label's font, not the enclosing span. The card's outer span is 200%. Each
-  inner size is already doubled: 346% for the headline and 167% for the footer.
+  size against the label's font, not the enclosing span. The card's outer span is 150%. Each
+  inner size already includes that 150%: 260% for the headline and 125% for the footer.
 
 ## What will look like a bug and is not
 

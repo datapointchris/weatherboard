@@ -23,11 +23,11 @@ type Output struct {
 }
 
 // Pango measures every percentage size against the label's font rather than the enclosing span,
-// so each size below is its share of the label's font, already doubled.
+// so the headline and footer sizes already include the card's 150%.
 const (
-	cardSize     = "200%"
-	headlineSize = "346%"
-	footerSize   = "167%"
+	cardSize     = "150%"
+	headlineSize = "260%"
+	footerSize   = "125%"
 )
 
 const (

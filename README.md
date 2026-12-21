@@ -64,7 +64,7 @@ both times.
 ## The window
 
 The window's title is `weatherboard`, for a window manager rule to match. It closes on Esc or
-when another window takes focus. On Hyprland:
+the window manager's close, and stays open when another window takes focus. On Hyprland:
 
 ```lua
 hl.window_rule({
