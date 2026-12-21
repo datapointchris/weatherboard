@@ -5,11 +5,14 @@ package openmeteo
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strconv"
+	"syscall"
 	"time"
 
 	"github.com/datapointchris/weatherboard/internal/config"
@@ -57,12 +60,13 @@ func Read(ctx context.Context, client *http.Client, endpoint string, cfg config.
 	}
 	answer, err := client.Do(request)
 	if err != nil {
-		return reading.Reading{}, fmt.Errorf("ask Open-Meteo: %w", err)
+		return reading.Reading{}, fmt.Errorf("no answer from Open-Meteo at %s: %w; `weatherboard show` tries again",
+			request.URL.Host, causeOf(err, client.Timeout))
 	}
 	defer func() { _ = answer.Body.Close() }()
 	body, err := io.ReadAll(io.LimitReader(answer.Body, 4<<20))
 	if err != nil {
-		return reading.Reading{}, fmt.Errorf("read Open-Meteo's answer: %w", err)
+		return reading.Reading{}, fmt.Errorf("read Open-Meteo's answer: %w", causeOf(err, client.Timeout))
 	}
 	if answer.StatusCode != http.StatusOK {
 		var refusal struct {
@@ -76,6 +80,27 @@ func Read(ctx context.Context, client *http.Client, endpoint string, cfg config.
 		return reading.Reading{}, fmt.Errorf("Open-Meteo's answer is not the forecast shape: %w", err)
 	}
 	return parsed.toReading(cfg, now)
+}
+
+// causeOf is why a request failed, in words. The error that http returns prints the whole query URL,
+// and the ones inside it name system calls and addresses, so the cause is taken from beneath them.
+func causeOf(err error, timeout time.Duration) error {
+	var lookup *net.DNSError
+	var system syscall.Errno
+	var transport *url.Error
+	switch {
+	case errors.Is(err, context.DeadlineExceeded):
+		return fmt.Errorf("timed out after %s", timeout)
+	case errors.Is(err, io.EOF), errors.Is(err, io.ErrUnexpectedEOF):
+		return errors.New("the connection closed early")
+	case errors.As(err, &lookup):
+		return errors.New(lookup.Err)
+	case errors.As(err, &system):
+		return system
+	case errors.As(err, &transport):
+		return transport.Err
+	}
+	return err
 }
 
 type response struct {
