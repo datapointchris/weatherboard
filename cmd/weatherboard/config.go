@@ -17,15 +17,18 @@ func configCommand() *cobra.Command {
 	command := &cobra.Command{
 		Use:   "config",
 		Short: "Name the config file and show what it sets",
-		Args:  cobra.NoArgs,
+		Example: `  weatherboard config show   the place and units the forecast uses
+  weatherboard config path   where to write latitude, longitude and units`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return cmd.Help()
 		},
 	}
 	command.AddCommand(&cobra.Command{
-		Use:   "path",
-		Short: "Print the config file's path, whether or not it exists",
-		Args:  cobra.NoArgs,
+		Use:     "path",
+		Short:   "Print the config file's path, whether or not it exists",
+		Example: `  weatherboard config path   where to write latitude, longitude and units`,
+		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			_, err := fmt.Fprintln(cmd.OutOrStdout(), config.Path())
 			return err
@@ -35,7 +38,8 @@ func configCommand() *cobra.Command {
 		Short: "Show the place and units the config file sets",
 		Long: `show prints the config file's path and the place and units it sets. With no place set,
 it prints the keys the file takes and exits 1.`,
-		Args: cobra.NoArgs,
+		Example: `  weatherboard config show   check the place and units before reading a forecast`,
+		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			out := cmd.OutOrStdout()
 			path := config.Path()
