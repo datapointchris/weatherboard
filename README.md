@@ -57,8 +57,9 @@ The module's class is the sky's condition, `clear`, `cloud`, `rain`, `snow` or `
 #custom-weather.stale { opacity: 0.6; }
 ```
 
-A reading is reused for 10 minutes, so every waybar reload is not a request. When Open-Meteo
-cannot be reached, the last reading is shown as stale for up to 3 hours.
+A recent reading is reused, so every waybar reload is not a request. When Open-Meteo cannot be
+reached, the last reading is shown as stale until it is too old. `weatherboard --help` prints
+both times.
 
 ## The window
 

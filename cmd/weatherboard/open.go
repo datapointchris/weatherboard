@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"strconv"
@@ -9,6 +10,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/datapointchris/weatherboard/internal/config"
+	"github.com/datapointchris/weatherboard/internal/openmeteo"
 	"github.com/datapointchris/weatherboard/internal/page"
 	"github.com/datapointchris/weatherboard/internal/theme"
 )
@@ -25,14 +27,14 @@ func openCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "open",
 		Short: "Show the forecast as a page in a native window",
-		Long: `open shows the forecast in a window drawn by webviewrs: the conditions now, 48 hours of
-temperature and precipitation on a chart, and 7 days of highs and lows. The page takes
+		Long: fmt.Sprintf(`open shows the forecast in a window drawn by webviewrs: the conditions now, %d hours of
+temperature and precipitation on a chart, and %d days of highs and lows. The page takes
 waybar's theme colors and font where waybar has a theme.
 
 The window closes on Esc or when another window takes focus. open serves the page on
 127.0.0.1 at a random path while the window is open, and exits when it closes. Its title
 is weatherboard, for a window manager rule to match. When it is already open, open
-focuses it.`,
+focuses it.`, openmeteo.Hours, openmeteo.Days),
 		Example: `  weatherboard open`,
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {

@@ -16,9 +16,10 @@ TypeScript, built to one HTML file in `internal/page/dist`.
 - **weatherboard knows nothing of one person's setup.** Only the config file sets the place.
   Units default to metric. A desktop with no waybar theme gets the page's own colors. Nothing
   committed names a machine, a home location or a private path.
-- **A failed request still shows the last reading.** A reading is reused for 10 minutes and
-  shown stale for up to 3 hours. After that, `bar` prints nothing so waybar hides the module.
-  `bar` exits 0 in every case, because waybar shows a failing command's output as an error.
+- **A failed request still shows the last reading.** A reading is reused for
+  `reading.DefaultReuse` and shown stale for up to `reading.DefaultKeep`. After that, `bar`
+  prints nothing so waybar hides the module. `bar` exits 0 in every case, because waybar shows
+  a failing command's output as an error.
 - **The pill and the page share their tables.** Go holds the icons, the temperature bands and
   the theme colors. `page.Data` sends them to the page. A second copy in TypeScript drifts.
 - **Every display carries Open-Meteo's credit.** Its data is CC BY 4.0. The reading holds the

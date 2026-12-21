@@ -72,14 +72,14 @@ func rootCommand() *cobra.Command {
 	root := goclikit.AsNamespace(&cobra.Command{
 		Use:   "weatherboard",
 		Short: "The weather from Open-Meteo as a waybar pill, and the forecast in a window",
-		Long: `weatherboard reads the forecast for one place from Open-Meteo, which needs no key.
+		Long: fmt.Sprintf(`weatherboard reads the forecast for one place from Open-Meteo, which needs no key.
 weatherboard bar prints waybar's JSON: the sky and temperature for the bar, and a forecast
 card for the tooltip. weatherboard open shows the forecast as a page in a native window,
 drawn by webviewrs. weatherboard show prints it as text.
 
 The place and units are set in a config file, and weatherboard config show names it.
-A reading is reused for 10 minutes. When Open-Meteo cannot be reached, the last reading
-is shown as stale for up to 3 hours.`,
+A reading is reused for %s. When Open-Meteo cannot be reached, the last reading
+is shown as stale for up to %s.`, inWords(reading.DefaultReuse), inWords(reading.DefaultKeep)),
 		Example: `  weatherboard config show
   weatherboard bar
   weatherboard open
@@ -94,6 +94,15 @@ is shown as stale for up to 3 hours.`,
 	root.AddCommand(barCommand(), openCommand(), showCommand(), configCommand(), goclikit.UpdateCommand(updateConfig()))
 	cobrahelp.Install(root)
 	return root
+}
+
+// inWords spells d for help text, in hours where it is a whole number of them and in minutes
+// otherwise.
+func inWords(d time.Duration) string {
+	if d%time.Hour == 0 {
+		return fmt.Sprintf("%d hours", d/time.Hour)
+	}
+	return fmt.Sprintf("%d minutes", d/time.Minute)
 }
 
 // currentReading loads the config and returns the kept reading, or a fresh one from Open-Meteo.

@@ -9,6 +9,7 @@ import (
 
 	"github.com/datapointchris/weatherboard/internal/config"
 	"github.com/datapointchris/weatherboard/internal/pill"
+	"github.com/datapointchris/weatherboard/internal/reading"
 	"github.com/datapointchris/weatherboard/internal/theme"
 )
 
@@ -16,13 +17,13 @@ func barCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "bar",
 		Short: "Print the weather as waybar's custom-module JSON",
-		Long: `bar prints one line of waybar's JSON: the sky's glyph and the temperature as text, a
+		Long: fmt.Sprintf(`bar prints one line of waybar's JSON: the sky's glyph and the temperature as text, a
 forecast card in Pango markup as the tooltip, and the sky's condition as the class (clear,
 cloud, rain, snow or storm, plus stale for an old reading). The card takes waybar's theme
 colors where waybar has a theme.
 
 bar prints nothing and exits 0 when no place is set, or when no reading is younger than
-3 hours, so waybar hides the module. It names a failed request on stderr.`,
+%s, so waybar hides the module. It names a failed request on stderr.`, inWords(reading.DefaultKeep)),
 		Example: `  weatherboard bar | jq -r .text`,
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {

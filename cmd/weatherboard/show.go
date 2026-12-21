@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/datapointchris/weatherboard/internal/openmeteo"
 	"github.com/datapointchris/weatherboard/internal/reading"
 )
 
@@ -20,8 +21,9 @@ func showCommand() *cobra.Command {
 	command := &cobra.Command{
 		Use:   "show",
 		Short: "Print the forecast as text, or as JSON",
-		Long: `show prints the conditions now, the next 12 hours and the next 7 days, then the data's
-credit. --json prints the whole reading, 48 hours and 7 days, with whether it is stale.`,
+		Long: fmt.Sprintf(`show prints the conditions now, the next %d hours and the next %d days, then the data's
+credit. --json prints the whole reading, %d hours and %d days, with whether it is stale.`,
+			shownHours, openmeteo.Days, openmeteo.Hours, openmeteo.Days),
 		Example: `  weatherboard show
   weatherboard show --json | jq '.reading.days[] | {time, high, low}'`,
 		Args: cobra.NoArgs,

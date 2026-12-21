@@ -89,13 +89,18 @@ type Store struct {
 	Warn io.Writer
 }
 
-// DefaultStore keeps the reading under $XDG_CACHE_HOME/weatherboard, reused for 10 minutes and
-// kept for 3 hours.
+// DefaultReuse and DefaultKeep are DefaultStore's Reuse and Keep, and the help prints them.
+const (
+	DefaultReuse = 10 * time.Minute
+	DefaultKeep  = 3 * time.Hour
+)
+
+// DefaultStore keeps the reading under $XDG_CACHE_HOME/weatherboard.
 func DefaultStore() Store {
 	return Store{
 		Path:  filepath.Join(config.CacheHome(), "weatherboard", "reading.json"),
-		Reuse: 10 * time.Minute,
-		Keep:  3 * time.Hour,
+		Reuse: DefaultReuse,
+		Keep:  DefaultKeep,
 		Now:   time.Now,
 		Warn:  os.Stderr,
 	}
