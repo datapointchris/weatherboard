@@ -225,37 +225,43 @@ type code struct {
 	icon    string
 }
 
-// codes is every WMO weather code that Open-Meteo documents.
+// codes is every WMO weather code that Open-Meteo documents, each with its icon by day.
 var codes = map[int]code{
-	0:  {"Clear sky", "clear"},
-	1:  {"Mainly clear", "clear"},
-	2:  {"Partly cloudy", "partly-cloudy"},
-	3:  {"Overcast", "cloudy"},
-	45: {"Fog", "fog"},
-	48: {"Freezing fog", "fog"},
-	51: {"Light drizzle", "rain"},
-	53: {"Moderate drizzle", "rain"},
-	55: {"Dense drizzle", "rain"},
-	56: {"Light freezing drizzle", "sleet"},
-	57: {"Dense freezing drizzle", "sleet"},
-	61: {"Slight rain", "rain"},
-	63: {"Moderate rain", "rain"},
-	65: {"Heavy rain", "rain"},
-	66: {"Light freezing rain", "sleet"},
-	67: {"Heavy freezing rain", "sleet"},
-	71: {"Slight snowfall", "snow"},
-	73: {"Moderate snowfall", "snow"},
-	75: {"Heavy snowfall", "snow"},
-	77: {"Snow grains", "snow"},
-	80: {"Slight rain showers", "rain"},
-	81: {"Moderate rain showers", "rain"},
-	82: {"Violent rain showers", "rain"},
-	85: {"Slight snow showers", "snow"},
-	86: {"Heavy snow showers", "snow"},
-	95: {"Thunderstorm", "thunderstorm"},
-	96: {"Thunderstorm with slight hail", "thunderstorm"},
-	97: {"Heavy thunderstorm", "thunderstorm"},
-	99: {"Thunderstorm with heavy hail", "thunderstorm"},
+	0:  {"Clear sky", icon.ClearDay},
+	1:  {"Mainly clear", icon.ClearDay},
+	2:  {"Partly cloudy", icon.PartlyCloudyDay},
+	3:  {"Overcast", icon.Cloudy},
+	45: {"Fog", icon.Fog},
+	48: {"Freezing fog", icon.Fog},
+	51: {"Light drizzle", icon.Rain},
+	53: {"Moderate drizzle", icon.Rain},
+	55: {"Dense drizzle", icon.Rain},
+	56: {"Light freezing drizzle", icon.Sleet},
+	57: {"Dense freezing drizzle", icon.Sleet},
+	61: {"Slight rain", icon.Rain},
+	63: {"Moderate rain", icon.Rain},
+	65: {"Heavy rain", icon.Rain},
+	66: {"Light freezing rain", icon.Sleet},
+	67: {"Heavy freezing rain", icon.Sleet},
+	71: {"Slight snowfall", icon.Snow},
+	73: {"Moderate snowfall", icon.Snow},
+	75: {"Heavy snowfall", icon.Snow},
+	77: {"Snow grains", icon.Snow},
+	80: {"Slight rain showers", icon.Rain},
+	81: {"Moderate rain showers", icon.Rain},
+	82: {"Violent rain showers", icon.Rain},
+	85: {"Slight snow showers", icon.Snow},
+	86: {"Heavy snow showers", icon.Snow},
+	95: {"Thunderstorm", icon.Thunderstorm},
+	96: {"Thunderstorm with slight hail", icon.Thunderstorm},
+	97: {"Heavy thunderstorm", icon.Thunderstorm},
+	99: {"Thunderstorm with heavy hail", icon.Thunderstorm},
+}
+
+// nightIcons is the night icon of each day icon that has one. Every other icon draws both.
+var nightIcons = map[string]string{
+	icon.ClearDay:        icon.ClearNight,
+	icon.PartlyCloudyDay: icon.PartlyCloudyNight,
 }
 
 func summaryOf(weatherCode int) string {
@@ -265,18 +271,14 @@ func summaryOf(weatherCode int) string {
 	return "Unknown"
 }
 
-// iconOf gives clear and partly cloudy a day or a night glyph from isDay.
+// iconOf is the code's icon by day or by night, from isDay.
 func iconOf(weatherCode, isDay int) string {
 	c, ok := codes[weatherCode]
 	if !ok {
 		return icon.None
 	}
-	switch c.icon {
-	case "clear", "partly-cloudy":
-		if isDay == 1 {
-			return c.icon + "-day"
-		}
-		return c.icon + "-night"
+	if night, ok := nightIcons[c.icon]; ok && isDay != 1 {
+		return night
 	}
 	return c.icon
 }
