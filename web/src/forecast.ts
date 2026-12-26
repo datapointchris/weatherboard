@@ -74,6 +74,7 @@ export interface ForecastData {
   icons: Record<string, IconEntry>
   bands: Band[]
   hottest: string
+  shown_chance: number
 }
 
 // readData parses the reading that weatherboard wrote into the page's data tag, or returns null
@@ -92,8 +93,10 @@ export const clock: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-d
 export const hourOnly: Intl.DateTimeFormatOptions = { hour: 'numeric' }
 export const weekday: Intl.DateTimeFormatOptions = { weekday: 'short' }
 
+// degrees rounds half away from zero, as Go's display.Degrees does, so the page and the pill print
+// one temperature alike. Math.round alone rounds -2.5 to -2 where Go prints -3.
 export function degrees(t: number): string {
-  return `${Math.round(t) || 0}°`
+  return `${Math.sign(t) * Math.round(Math.abs(t)) || 0}°`
 }
 
 export function percent(chance: number): string {

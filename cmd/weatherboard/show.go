@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/datapointchris/weatherboard/internal/display"
 	"github.com/datapointchris/weatherboard/internal/openmeteo"
 	"github.com/datapointchris/weatherboard/internal/reading"
 )
@@ -50,8 +51,7 @@ credit. --json prints the whole reading, %d hours and %d days, with whether it i
 func printForecast(out io.Writer, r reading.Reading, stale bool) error {
 	zone := time.FixedZone(r.Timezone, int(r.Offset))
 	at := func(unix int64, layout string) string { return time.Unix(unix, 0).In(zone).Format(layout) }
-	degrees := func(t float64) string { return fmt.Sprintf("%d°", int(math.Round(t))) }
-	percent := func(p float64) string { return fmt.Sprintf("%d%%", int(math.Round(p*100))) }
+	degrees, percent := display.Degrees, display.Percent
 
 	c := r.Current
 	_, _ = fmt.Fprintf(out, "%s, %s, feels like %s, wind %d %s\n", c.Summary, degrees(c.Temperature),

@@ -665,5 +665,6 @@
       "color": "orange"
     }
   ],
-  "hottest": "red"
+  "hottest": "red",
+  "shown_chance": 0.1
 }

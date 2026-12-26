@@ -10,6 +10,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/datapointchris/weatherboard/internal/display"
 	"github.com/datapointchris/weatherboard/internal/icon"
 	"github.com/datapointchris/weatherboard/internal/reading"
 	"github.com/datapointchris/weatherboard/internal/theme"
@@ -31,12 +32,11 @@ const (
 )
 
 const (
-	sparkHours  = 24
-	cardDays    = 5
-	rangeCells  = 16
-	axisEvery   = 6
-	wetChance   = 0.05
-	shownChance = 0.1
+	sparkHours = 24
+	cardDays   = 5
+	rangeCells = 16
+	axisEvery  = 6
+	wetChance  = 0.05
 )
 
 var blocks = []string{"▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"}
@@ -56,7 +56,7 @@ func Render(r reading.Reading, stale bool, t theme.Theme) Output {
 		class = append(class, "stale")
 	}
 	return Output{
-		Text:    now.Glyph + " " + degrees(r.Current.Temperature),
+		Text:    now.Glyph + " " + display.Degrees(r.Current.Temperature),
 		Tooltip: c.tooltip(stale),
 		Class:   class,
 	}
@@ -65,9 +65,9 @@ func Render(r reading.Reading, stale bool, t theme.Theme) Output {
 func (c card) tooltip(stale bool) string {
 	r := c.r
 	lines := []string{
-		fmt.Sprintf(`<span size=%q>%s  <b>%s</b></span>`, headlineSize, c.glyph(r.Current.Icon), degrees(r.Current.Temperature)),
+		fmt.Sprintf(`<span size=%q>%s  <b>%s</b></span>`, headlineSize, c.glyph(r.Current.Icon), display.Degrees(r.Current.Temperature)),
 		fmt.Sprintf("<b>%s</b> · feels %s · wind %d %s", html.EscapeString(r.Current.Summary),
-			degrees(r.Current.FeelsLike), int(math.Round(r.Current.Wind)), html.EscapeString(r.WindUnit)),
+			display.Degrees(r.Current.FeelsLike), int(math.Round(r.Current.Wind)), html.EscapeString(r.WindUnit)),
 	}
 	if len(r.Days) > 0 && r.Days[0].Sunrise != 0 {
 		lines = append(lines, c.paint("fg-muted", fmt.Sprintf("Sunrise %s · sunset %s",
@@ -127,11 +127,11 @@ func (c card) sparkline(hours []reading.Hour) []string {
 	}
 	wet := "dry"
 	if wettest.Precip >= wetChance {
-		wet = fmt.Sprintf("precip %s at %s", percent(wettest.Precip), c.at(wettest.Time, "3 PM"))
+		wet = fmt.Sprintf("precip %s at %s", display.Percent(wettest.Precip), c.at(wettest.Time, "3 PM"))
 	}
 	return []string{
-		top.String() + "  " + c.paint("fg-muted", degrees(warm)),
-		bottom.String() + "  " + c.paint("fg-muted", degrees(cold)),
+		top.String() + "  " + c.paint("fg-muted", display.Degrees(warm)),
+		bottom.String() + "  " + c.paint("fg-muted", display.Degrees(cold)),
 		precip.String() + "  " + c.paint("fg-muted", wet),
 		c.paint("fg-muted", axis.String()),
 	}
@@ -149,10 +149,10 @@ func (c card) week(days []reading.Day) []string {
 		if i > 0 {
 			label = c.at(d.Time, "Mon")
 		}
-		row := fmt.Sprintf("%s %s%s %s %s", c.glyph(d.Icon), pad(label, 6), lpad(degrees(d.Low), 4),
-			c.rangeBar(d.Low, d.High, floor, ceiling), pad(degrees(d.High), 4))
-		if d.Precip >= shownChance {
-			row += c.paint("blue", lpad(percent(d.Precip), 4))
+		row := fmt.Sprintf("%s %s%s %s %s", c.glyph(d.Icon), pad(label, 6), lpad(display.Degrees(d.Low), 4),
+			c.rangeBar(d.Low, d.High, floor, ceiling), pad(display.Degrees(d.High), 4))
+		if d.Precip >= display.ShownChance {
+			row += c.paint("blue", lpad(display.Percent(d.Precip), 4))
 		}
 		rows = append(rows, row)
 	}
@@ -204,14 +204,6 @@ func (c card) paint(name, text string) string {
 // at formats a Unix time on the place's clock.
 func (c card) at(unix int64, layout string) string {
 	return time.Unix(unix, 0).In(c.zone).Format(layout)
-}
-
-func degrees(t float64) string {
-	return fmt.Sprintf("%d°", int(math.Round(t)))
-}
-
-func percent(chance float64) string {
-	return fmt.Sprintf("%d%%", int(math.Round(chance*100)))
 }
 
 func pad(s string, width int) string {

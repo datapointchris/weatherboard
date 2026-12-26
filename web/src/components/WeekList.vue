@@ -11,7 +11,7 @@
         {{ icon(data, day.icon).glyph }}
       </span>
       <span class="summary">{{ day.summary }}</span>
-      <span class="precip">{{ day.precip >= shownChance ? `${umbrella} ${percent(day.precip)}` : '' }}</span>
+      <span class="precip">{{ day.precip >= data.shown_chance ? `${umbrella} ${percent(day.precip)}` : '' }}</span>
       <span class="low">{{ degrees(day.low) }}</span>
       <span class="track">
         <span
@@ -34,7 +34,6 @@ import { at, conditionColor, degrees, icon, paint, percent, temperatureColor, we
 const props = defineProps<{ data: ForecastData }>()
 
 const umbrella = '\ue37c'
-const shownChance = 0.1
 
 // Every day's bar sits on one track from the week's lowest low to its highest high.
 const span = computed(() => {

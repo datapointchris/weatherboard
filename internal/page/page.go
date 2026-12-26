@@ -17,6 +17,7 @@ import (
 	"os/exec"
 	"time"
 
+	"github.com/datapointchris/weatherboard/internal/display"
 	"github.com/datapointchris/weatherboard/internal/icon"
 	"github.com/datapointchris/weatherboard/internal/reading"
 	"github.com/datapointchris/weatherboard/internal/theme"
@@ -34,17 +35,21 @@ const Marker = `<!-- weatherboard-data -->`
 
 // Data holds the reading, the theme and the tables for the page, inlined as JSON.
 type Data struct {
-	Reading reading.Reading       `json:"reading"`
-	Stale   bool                  `json:"stale"`
-	Theme   theme.Theme           `json:"theme"`
-	Icons   map[string]icon.Entry `json:"icons"`
-	Bands   []theme.Band          `json:"bands"`
-	Hottest string                `json:"hottest"`
+	Reading     reading.Reading       `json:"reading"`
+	Stale       bool                  `json:"stale"`
+	Theme       theme.Theme           `json:"theme"`
+	Icons       map[string]icon.Entry `json:"icons"`
+	Bands       []theme.Band          `json:"bands"`
+	Hottest     string                `json:"hottest"`
+	ShownChance float64               `json:"shown_chance"`
 }
 
 // NewData gathers the page's data for a reading.
 func NewData(r reading.Reading, stale bool, t theme.Theme) Data {
-	return Data{Reading: r, Stale: stale, Theme: t, Icons: icon.Table, Bands: theme.Bands, Hottest: theme.Hottest}
+	return Data{
+		Reading: r, Stale: stale, Theme: t, Icons: icon.Table, Bands: theme.Bands, Hottest: theme.Hottest,
+		ShownChance: display.ShownChance,
+	}
 }
 
 // HTML is the page with d inlined. Go's JSON encoder escapes <, > and &, so no value in d can close
