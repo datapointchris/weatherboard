@@ -1,0 +1,17 @@
+version: '3'
+
+tasks:
+  default:
+    desc: List the tasks
+    silent: true
+    cmds:
+      - task --list
+
+  # A fresh checkout or worktree holds nothing gitignored. The vue hooks run
+  # eslint, prettier and vue-tsc from web/node_modules, so a commit touching web/
+  # fails with "eslint: not found" until this runs.
+  setup:
+    desc: Make a fresh checkout runnable
+    cmds:
+      - go mod download
+      - npm ci --prefix web --no-audit --no-fund
