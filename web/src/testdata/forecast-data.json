@@ -645,26 +645,33 @@
   },
   "bands": [
     {
-      "under": 32,
+      "under": 0,
       "color": "blue"
     },
     {
-      "under": 50,
+      "under": 10,
       "color": "cyan"
     },
     {
-      "under": 65,
+      "under": 18.333333333333332,
       "color": "green"
     },
     {
-      "under": 80,
+      "under": 26.666666666666668,
       "color": "yellow"
     },
     {
-      "under": 90,
+      "under": 32.22222222222222,
       "color": "orange"
     }
   ],
   "hottest": "red",
+  "condition_colors": {
+    "clear": "yellow",
+    "rain": "blue",
+    "snow": "fg",
+    "storm": "red"
+  },
+  "unlisted_condition_color": "fg-muted",
   "shown_chance": 0.1
 }

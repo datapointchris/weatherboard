@@ -35,19 +35,22 @@ const Marker = `<!-- weatherboard-data -->`
 
 // Data holds the reading, the theme and the tables for the page, inlined as JSON.
 type Data struct {
-	Reading     reading.Reading       `json:"reading"`
-	Stale       bool                  `json:"stale"`
-	Theme       theme.Theme           `json:"theme"`
-	Icons       map[string]icon.Entry `json:"icons"`
-	Bands       []theme.Band          `json:"bands"`
-	Hottest     string                `json:"hottest"`
-	ShownChance float64               `json:"shown_chance"`
+	Reading                reading.Reading       `json:"reading"`
+	Stale                  bool                  `json:"stale"`
+	Theme                  theme.Theme           `json:"theme"`
+	Icons                  map[string]icon.Entry `json:"icons"`
+	Bands                  []theme.Band          `json:"bands"`
+	Hottest                string                `json:"hottest"`
+	ConditionColors        map[string]string     `json:"condition_colors"`
+	UnlistedConditionColor string                `json:"unlisted_condition_color"`
+	ShownChance            float64               `json:"shown_chance"`
 }
 
-// NewData gathers the page's data for a reading.
+// NewData gathers the page's data for a reading. Its bands are in the reading's units.
 func NewData(r reading.Reading, stale bool, t theme.Theme) Data {
 	return Data{
-		Reading: r, Stale: stale, Theme: t, Icons: icon.Table, Bands: theme.Bands, Hottest: theme.Hottest,
+		Reading: r, Stale: stale, Theme: t, Icons: icon.Table, Bands: theme.Bands(r.Units), Hottest: theme.Hottest,
+		ConditionColors: theme.ConditionColors, UnlistedConditionColor: theme.UnlistedConditionColor,
 		ShownChance: display.ShownChance,
 	}
 }

@@ -1,5 +1,5 @@
 // Package theme reads waybar's current theme, so the pill's tooltip and the forecast page share its
-// colors and font. It also holds the temperature bands that color both.
+// colors and font. It also holds the temperature bands and condition colors that color both.
 package theme
 
 import (
@@ -39,14 +39,15 @@ func Load(configHome string) Theme {
 	return t
 }
 
-// Band names the color of temperatures below Under, in °F.
+// Band names the color of temperatures below Under.
 type Band struct {
 	Under float64 `json:"under"`
 	Color string  `json:"color"`
 }
 
-// Bands are the temperature colors from coldest up. Hottest colors everything above the last band.
-var Bands = []Band{
+// fahrenheitBands are the temperature colors from coldest up, in °F. Hottest colors everything
+// above the last band.
+var fahrenheitBands = []Band{
 	{32, "blue"},
 	{50, "cyan"},
 	{65, "green"},
@@ -57,31 +58,45 @@ var Bands = []Band{
 // Hottest is the color of temperatures above every band.
 const Hottest = "red"
 
+// Bands are the temperature colors from coldest up, with each Under in units. The page receives
+// them in the reading's units, so it compares a temperature as it stands.
+func Bands(units config.Units) []Band {
+	bands := make([]Band, len(fahrenheitBands))
+	for i, band := range fahrenheitBands {
+		bands[i] = band
+		if units != config.Imperial {
+			bands[i].Under = (band.Under - 32) * 5 / 9
+		}
+	}
+	return bands
+}
+
 // TemperatureColor names the band's color for a temperature in units.
 func TemperatureColor(temperature float64, units config.Units) string {
-	fahrenheit := temperature
-	if units != config.Imperial {
-		fahrenheit = temperature*9/5 + 32
-	}
-	for _, band := range Bands {
-		if fahrenheit < band.Under {
+	for _, band := range Bands(units) {
+		if temperature < band.Under {
 			return band.Color
 		}
 	}
 	return Hottest
 }
 
-// ConditionColor names the color of a pill condition's glyph.
+// ConditionColors names the glyph color of each icon.Table condition that has one of its own.
+var ConditionColors = map[string]string{
+	"clear": "yellow",
+	"rain":  "blue",
+	"snow":  "fg",
+	"storm": "red",
+}
+
+// UnlistedConditionColor colors the glyph of a condition that ConditionColors does not name, such
+// as cloud.
+const UnlistedConditionColor = "fg-muted"
+
+// ConditionColor names the color of a condition's glyph.
 func ConditionColor(condition string) string {
-	switch condition {
-	case "clear":
-		return "yellow"
-	case "rain":
-		return "blue"
-	case "snow":
-		return "fg"
-	case "storm":
-		return "red"
+	if color, ok := ConditionColors[condition]; ok {
+		return color
 	}
-	return "fg-muted"
+	return UnlistedConditionColor
 }

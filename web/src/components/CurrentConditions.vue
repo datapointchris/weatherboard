@@ -3,7 +3,7 @@
     <div class="headline">
       <span
         class="glyph"
-        :style="{ color: paint(conditionColor(sky.condition)) }">
+        :style="{ color: paint(conditionColor(data, sky.condition)) }">
         {{ sky.glyph }}
       </span>
       <span class="temperature">{{ degrees(current.temperature) }}</span>

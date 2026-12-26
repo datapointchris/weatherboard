@@ -7,11 +7,12 @@ window. `cmd/weatherboard` holds the commands. `internal/config` reads
 Open-Meteo's request, its WMO weather codes and its answer, and maps them to a reading.
 `internal/reading` holds the reading's shape and its cache. `internal/icon` maps an icon name to
 its Nerd Font glyph and condition. `internal/theme` reads waybar's theme and font and holds the
-temperature bands. `internal/display` holds the degree and percent formats and the chance at
-which a day shows its precipitation. `internal/pill` draws the waybar JSON. `internal/page`
-embeds the web build, inlines the reading into it, and serves it to the window. `web/` is the
-page: Vue 3, Vite and TypeScript, built to one HTML file in `internal/page/dist`. `task setup`
-installs `web/node_modules`, which the vue commit hooks run from.
+temperature bands and condition colors. `internal/display` holds the degree and percent formats
+and the chance at which a day shows its precipitation. `internal/pill` draws the waybar JSON.
+`internal/page` embeds the web build, inlines the reading into it, and serves it to the window.
+`web/` is the page: Vue 3, Vite and TypeScript, built to one HTML file in
+`internal/page/dist`. `task setup` installs `web/node_modules`, which the vue commit hooks run
+from.
 
 ## Constraints that must not regress
 
@@ -23,9 +24,10 @@ installs `web/node_modules`, which the vue commit hooks run from.
   prints nothing so waybar hides the module. `bar` exits 0 in every case, because waybar shows
   a failing command's output as an error.
 - **The pill and the page share their tables.** Go holds the icons, the temperature bands, the
-  shown-chance threshold and the theme colors. `page.Data` sends them to the page. A second copy
-  in TypeScript drifts. `web/src/forecast.ts` formats degrees itself, so it rounds half away
-  from zero as `display.Degrees` does.
+  condition colors, the shown-chance threshold and the theme colors. `page.Data` sends them to
+  the page, with the bands in the reading's units. A second copy in TypeScript drifts.
+  `web/src/forecast.ts` formats degrees itself, so it rounds half away from zero as
+  `display.Degrees` does.
 - **Every display carries Open-Meteo's credit.** Its data is CC BY 4.0. The reading holds the
   credit, so a provider change brings its own.
 - **The tooltip's sizes are each a share of the label's font.** Pango measures a percentage

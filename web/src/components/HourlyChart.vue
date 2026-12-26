@@ -182,7 +182,7 @@
       :style="{ left: `${(xAt(hovered!) / width) * 100}%` }">
       <div class="when">{{ at(hoveredHour.time, reading.offset, weekday) }} {{ at(hoveredHour.time, reading.offset, hourOnly) }}</div>
       <div class="line">
-        <span :style="{ color: paint(conditionColor(icon(data, hoveredHour.icon).condition)) }">
+        <span :style="{ color: paint(conditionColor(data, icon(data, hoveredHour.icon).condition)) }">
           {{ icon(data, hoveredHour.icon).glyph }}
         </span>
         <span>{{ hoveredHour.summary }}</span>
@@ -323,7 +323,7 @@ const skies = computed(() =>
     .filter(({ i }) => i % 3 === 0)
     .map(({ h, i }) => {
       const entry = icon(props.data, h.icon)
-      return { x: xAt(i), glyph: entry.glyph, color: paint(conditionColor(entry.condition)) }
+      return { x: xAt(i), glyph: entry.glyph, color: paint(conditionColor(props.data, entry.condition)) }
     }),
 )
 

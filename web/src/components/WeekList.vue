@@ -7,7 +7,7 @@
       <span class="name">{{ index === 0 ? 'Today' : at(day.time, data.reading.offset, weekday) }}</span>
       <span
         class="glyph"
-        :style="{ color: paint(conditionColor(icon(data, day.icon).condition)) }">
+        :style="{ color: paint(conditionColor(data, icon(data, day.icon).condition)) }">
         {{ icon(data, day.icon).glyph }}
       </span>
       <span class="summary">{{ day.summary }}</span>

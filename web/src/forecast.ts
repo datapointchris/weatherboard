@@ -74,6 +74,8 @@ export interface ForecastData {
   icons: Record<string, IconEntry>
   bands: Band[]
   hottest: string
+  condition_colors: Record<string, string>
+  unlisted_condition_color: string
   shown_chance: number
 }
 
@@ -103,15 +105,15 @@ export function percent(chance: number): string {
   return `${Math.round(chance * 100)}%`
 }
 
-// temperatureColor names the theme color of a temperature, from the bands weatherboard sends in °F.
+// temperatureColor names the theme color of a temperature, from the bands weatherboard sends in the
+// reading's units.
 export function temperatureColor(data: ForecastData, t: number): string {
-  const fahrenheit = data.reading.units === 'imperial' ? t : (t * 9) / 5 + 32
-  return data.bands.find((band) => fahrenheit < band.under)?.color ?? data.hottest
+  return data.bands.find((band) => t < band.under)?.color ?? data.hottest
 }
 
-// conditionColor names the theme color of a sky's glyph.
-export function conditionColor(condition: string): string {
-  return { clear: 'yellow', rain: 'blue', snow: 'fg', storm: 'red' }[condition] ?? 'fg-muted'
+// conditionColor names the theme color of a sky's glyph, from the colors weatherboard sends.
+export function conditionColor(data: ForecastData, condition: string): string {
+  return data.condition_colors[condition] ?? data.unlisted_condition_color
 }
 
 export function icon(data: ForecastData, name: string): IconEntry {
