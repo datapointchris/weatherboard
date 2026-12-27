@@ -42,7 +42,7 @@ it prints the keys the file takes and exits 1.`,
 			path := config.Path()
 			cfg, err := config.Load(path)
 			if errors.Is(err, config.ErrNoPlace) {
-				_, _ = fmt.Fprintf(out, "%s sets no place. It takes:\n\n%s\n", path, exampleConfig)
+				_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "%s sets no place. It takes:\n\n%s\n", path, exampleConfig)
 				return fmt.Errorf("no place to forecast: set latitude and longitude in %s", path)
 			}
 			if err != nil {
