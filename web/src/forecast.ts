@@ -47,6 +47,7 @@ export interface Reading {
   timezone: string
   offset: number
   credit: string
+  credit_url: string
   current: Current
   hours: Hour[]
   days: Day[]

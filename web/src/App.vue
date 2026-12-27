@@ -18,7 +18,7 @@
       <span v-else>updated {{ fetched }}</span>
       ·
       <a
-        href="https://open-meteo.com/"
+        :href="data.reading.credit_url"
         target="_blank"
         rel="noopener">
         {{ data.reading.credit }}

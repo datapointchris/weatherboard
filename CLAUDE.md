@@ -29,7 +29,7 @@ from.
   `web/src/forecast.ts` formats degrees itself, so it rounds half away from zero as
   `display.Degrees` does.
 - **Every display carries Open-Meteo's credit.** Its data is CC BY 4.0. The reading holds the
-  credit, so a provider change brings its own.
+  credit and the page it links to, so a provider change brings its own.
 - **The tooltip's sizes are each a share of the label's font.** Pango measures a percentage
   size against the label's font, not the enclosing span. The card's outer span is 150%. Each
   inner size already includes that 150%: 260% for the headline and 125% for the footer.

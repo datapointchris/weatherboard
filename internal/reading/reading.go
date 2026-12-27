@@ -27,6 +27,7 @@ type Reading struct {
 	Timezone        string       `json:"timezone"`
 	Offset          int64        `json:"offset"`
 	Credit          string       `json:"credit"`
+	CreditURL       string       `json:"credit_url"`
 	Current         Current      `json:"current"`
 	Hours           []Hour       `json:"hours"`
 	Days            []Day        `json:"days"`

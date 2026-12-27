@@ -26,6 +26,9 @@ const Endpoint = "https://api.open-meteo.com/v1/forecast"
 // Credit is the attribution that Open-Meteo's CC BY 4.0 license asks a display to carry.
 const Credit = "Weather data by Open-Meteo.com"
 
+// CreditURL is the page that a display's credit links to.
+const CreditURL = "https://open-meteo.com/"
+
 // Hours and Days are how far ahead a reading reaches.
 const (
 	Hours = 48
@@ -155,6 +158,7 @@ func (p response) toReading(cfg config.Config, now time.Time) (reading.Reading, 
 		Timezone:        p.Timezone,
 		Offset:          p.UTCOffsetSeconds,
 		Credit:          Credit,
+		CreditURL:       CreditURL,
 		Current: reading.Current{
 			Time:          p.Current.Time,
 			Icon:          iconOf(p.Current.Code, p.Current.IsDay),
