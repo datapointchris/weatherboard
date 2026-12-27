@@ -24,16 +24,21 @@ type Output struct {
 }
 
 // Pango measures every percentage size against the label's font rather than the enclosing span,
-// so the headline and footer sizes already include the card's 150%.
+// so the headline and footer sizes already include cardSize.
 const (
 	cardSize     = "150%"
 	headlineSize = "260%"
 	footerSize   = "125%"
 )
 
+// SparkHours and CardDays are how far ahead the card reaches: hours drawn as sparklines, and
+// days drawn as range bars.
 const (
-	sparkHours = 24
-	cardDays   = 5
+	SparkHours = 24
+	CardDays   = 5
+)
+
+const (
 	rangeCells = 16
 	axisEvery  = 6
 	wetChance  = 0.05
@@ -73,11 +78,11 @@ func (c card) tooltip(stale bool) string {
 		lines = append(lines, c.paint("fg-muted", fmt.Sprintf("Sunrise %s · sunset %s",
 			c.at(r.Days[0].Sunrise, "3:04 PM"), c.at(r.Days[0].Sunset, "3:04 PM"))))
 	}
-	if hours := r.Hours[:min(sparkHours, len(r.Hours))]; len(hours) > 0 {
+	if hours := r.Hours[:min(SparkHours, len(r.Hours))]; len(hours) > 0 {
 		lines = append(lines, "")
 		lines = append(lines, c.sparkline(hours)...)
 	}
-	if days := r.Days[:min(cardDays, len(r.Days))]; len(days) > 0 {
+	if days := r.Days[:min(CardDays, len(r.Days))]; len(days) > 0 {
 		lines = append(lines, "")
 		lines = append(lines, c.week(days)...)
 	}

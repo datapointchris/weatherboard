@@ -19,11 +19,13 @@ func barCommand() *cobra.Command {
 		Short: "Print the weather as waybar's custom-module JSON",
 		Long: fmt.Sprintf(`bar prints one line of waybar's JSON: the sky's glyph and the temperature as text, a
 forecast card in Pango markup as the tooltip, and the sky's condition as the class (clear,
-cloud, rain, snow or storm, plus stale for an old reading). The card takes waybar's theme
-colors where waybar has a theme.
+cloud, rain, snow or storm, plus stale for an old reading). The card shows the conditions
+now, %d hours of temperature and precipitation as sparklines, and %d days of range bars.
+It takes waybar's theme colors where waybar has a theme.
 
 bar prints nothing and exits 0 when no place is set, or when no reading is younger than
-%s, so waybar hides the module. It names a failed request on stderr.`, inWords(reading.DefaultKeep)),
+%s, so waybar hides the module. It names a failed request on stderr.`,
+			pill.SparkHours, pill.CardDays, inWords(reading.DefaultKeep)),
 		Example: `  weatherboard bar | jq -r .text`,
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {

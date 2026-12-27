@@ -4,9 +4,11 @@ The weather for one place, from [Open-Meteo](https://open-meteo.com/), on a Linu
 
 - **`weatherboard bar`** prints [waybar](https://github.com/Alexays/Waybar)'s custom-module JSON.
   The bar shows the sky and the temperature. The tooltip is a forecast card: the conditions now,
-  24 hours of temperature and precipitation as sparklines, and five days of range bars.
-- **`weatherboard open`** shows the forecast as a page in a native window: 48 hours on a chart
-  that reads out the hour under the pointer, and seven days of highs and lows.
+  the coming hours of temperature and precipitation as sparklines, and the coming days as range
+  bars. `weatherboard bar --help` prints how many of each.
+- **`weatherboard open`** shows the forecast as a page in a native window: the coming hours on a
+  chart that reads out the hour under the pointer, and the coming days' highs and lows.
+  `weatherboard open --help` prints how many of each.
 - **`weatherboard show`** prints the forecast as text, or as JSON with `--json`.
 
 Open-Meteo needs no key and no account. Both views take waybar's theme colors and font when

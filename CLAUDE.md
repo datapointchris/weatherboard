@@ -31,8 +31,9 @@ from.
 - **Every display carries Open-Meteo's credit.** Its data is CC BY 4.0. The reading holds the
   credit and the page it links to, so a provider change brings its own.
 - **The tooltip's sizes are each a share of the label's font.** Pango measures a percentage
-  size against the label's font, not the enclosing span. The card's outer span is 150%. Each
-  inner size already includes that 150%: 260% for the headline and 125% for the footer.
+  size against the label's font, not the enclosing span. The card's outer span is `cardSize` in
+  `internal/pill`. `headlineSize` and `footerSize` each already include `cardSize`, so a change
+  to `cardSize` recomputes both.
 
 ## What will look like a bug and is not
 
