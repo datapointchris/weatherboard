@@ -38,6 +38,9 @@ const (
 	CardDays   = 5
 )
 
+// StaleClass is the CSS class that Render adds beside the condition for a stale reading.
+const StaleClass = "stale"
+
 const (
 	rangeCells = 16
 	axisEvery  = 6
@@ -58,7 +61,7 @@ func Render(r reading.Reading, stale bool, t theme.Theme) Output {
 	now := icon.Of(r.Current.Icon)
 	class := []string{now.Condition}
 	if stale {
-		class = append(class, "stale")
+		class = append(class, StaleClass)
 	}
 	return Output{
 		Text:    now.Glyph + " " + display.Degrees(r.Current.Temperature),

@@ -2,6 +2,11 @@
 // that colors it. The pill and the page both read this one table.
 package icon
 
+import (
+	"maps"
+	"slices"
+)
+
 // Entry is how one icon name draws.
 type Entry struct {
 	Glyph     string `json:"glyph"`
@@ -24,8 +29,7 @@ const (
 	None = "none"
 )
 
-// Table holds every icon name a reading uses. Its conditions are the pill's CSS classes: clear,
-// cloud, rain, snow and storm.
+// Table holds every icon name a reading uses. Its conditions are the pill's CSS classes.
 var Table = map[string]Entry{
 	ClearDay:          {"\ue30d", "clear"},
 	ClearNight:        {"\ue32b", "clear"},
@@ -38,6 +42,15 @@ var Table = map[string]Entry{
 	Snow:              {"\ue31a", "snow"},
 	Thunderstorm:      {"\ue31d", "storm"},
 	None:              {"\ue374", "cloud"},
+}
+
+// Conditions returns Table's distinct conditions, sorted.
+func Conditions() []string {
+	seen := map[string]bool{}
+	for _, entry := range Table {
+		seen[entry.Condition] = true
+	}
+	return slices.Sorted(maps.Keys(seen))
 }
 
 // Of returns the entry for name, or None's where the name is unknown.

@@ -51,8 +51,8 @@ Without a place, `weatherboard bar` prints nothing, so waybar hides the module.
 }
 ```
 
-The module's class is the sky's condition, `clear`, `cloud`, `rain`, `snow` or `storm`, plus
-`stale` for an old reading:
+The module's class is the sky's condition, plus a class for an old reading.
+`weatherboard bar --help` lists them:
 
 ```css
 #custom-weather.rain { color: @blue; }
