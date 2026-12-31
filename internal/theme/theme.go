@@ -22,7 +22,8 @@ var (
 	fontLine  = regexp.MustCompile(`font-family:\s*"([^"]+)"`)
 )
 
-// Load reads waybar's themes/current.css and fonts/current.css under configHome.
+// Load reads waybar's themes/current.css and fonts/current.css under configHome, and mixes the
+// theme's dim colors.
 func Load(configHome string) Theme {
 	t := Theme{Colors: map[string]string{}}
 	waybar := filepath.Join(configHome, "waybar")
@@ -36,7 +37,7 @@ func Load(configHome string) Theme {
 			t.Font = match[1]
 		}
 	}
-	return t
+	return t.WithDims()
 }
 
 // Band names the color of temperatures below Under.
@@ -91,7 +92,7 @@ var ConditionColors = map[string]string{
 
 // UnlistedConditionColor colors the glyph of a condition that ConditionColors does not name, such
 // as cloud.
-const UnlistedConditionColor = "fg-muted"
+const UnlistedConditionColor = DimText
 
 // ConditionColor names the color of a condition's glyph.
 func ConditionColor(condition string) string {

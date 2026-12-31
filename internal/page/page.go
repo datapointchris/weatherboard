@@ -46,10 +46,11 @@ type Data struct {
 	ShownChance            float64               `json:"shown_chance"`
 }
 
-// NewData gathers the page's data for a reading. Its bands are in the reading's units.
+// NewData gathers the page's data for a reading. Its bands are in the reading's units, and its
+// theme falls back to theme.Fallback for each color that waybar's lacks.
 func NewData(r reading.Reading, stale bool, t theme.Theme) Data {
 	return Data{
-		Reading: r, Stale: stale, Theme: t, Icons: icon.Table, Bands: theme.Bands(r.Units), Hottest: theme.Hottest,
+		Reading: r, Stale: stale, Theme: t.OrFallback(), Icons: icon.Table, Bands: theme.Bands(r.Units), Hottest: theme.Hottest,
 		ConditionColors: theme.ConditionColors, UnlistedConditionColor: theme.UnlistedConditionColor,
 		ShownChance: display.ShownChance,
 	}

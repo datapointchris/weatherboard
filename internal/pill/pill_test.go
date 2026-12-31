@@ -23,7 +23,7 @@ func TestRenderWritesWellFormedMarkup(t *testing.T) {
 	for i := range 7 {
 		r.Days = append(r.Days, reading.Day{Time: r.Fetched + int64(i)*86400, Icon: "rain", High: float64(20 + i), Low: float64(10 + i), Precip: 0.4, Sunrise: 1, Sunset: 2})
 	}
-	out := Render(r, true, theme.Theme{Colors: map[string]string{"fg-muted": "#727169", "blue": "#7fb4ca"}})
+	out := Render(r, true, theme.Theme{Colors: map[string]string{"fg": "#dcd7ba", "bg": "#1f1f28", "blue": "#7fb4ca"}}.WithDims())
 
 	decoder := xml.NewDecoder(strings.NewReader("<markup>" + out.Tooltip + "</markup>"))
 	for {

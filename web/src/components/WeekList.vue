@@ -88,7 +88,7 @@ function rangeStyle(day: Day): Record<string, string> {
   text-align: center;
 }
 .summary {
-  color: var(--fg-muted);
+  color: var(--dim-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -98,7 +98,7 @@ function rangeStyle(day: Day): Record<string, string> {
   text-align: right;
 }
 .low {
-  color: var(--fg-muted);
+  color: var(--dim-text);
   text-align: right;
 }
 .high {
@@ -108,7 +108,7 @@ function rangeStyle(day: Day): Record<string, string> {
   position: relative;
   height: 0.45em;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--border) 70%, transparent);
+  background: var(--dim-graphic);
 }
 .range {
   position: absolute;

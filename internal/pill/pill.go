@@ -78,7 +78,7 @@ func (c card) tooltip(stale bool) string {
 			display.Degrees(r.Current.FeelsLike), int(math.Round(r.Current.Wind)), html.EscapeString(r.WindUnit)),
 	}
 	if len(r.Days) > 0 && r.Days[0].Sunrise != 0 {
-		lines = append(lines, c.paint("fg-muted", fmt.Sprintf("Sunrise %s · sunset %s",
+		lines = append(lines, c.paint(theme.DimText, fmt.Sprintf("Sunrise %s · sunset %s",
 			c.at(r.Days[0].Sunrise, "3:04 PM"), c.at(r.Days[0].Sunset, "3:04 PM"))))
 	}
 	if hours := r.Hours[:min(SparkHours, len(r.Hours))]; len(hours) > 0 {
@@ -90,7 +90,7 @@ func (c card) tooltip(stale bool) string {
 		lines = append(lines, c.week(days)...)
 	}
 	lines = append(lines, "", fmt.Sprintf(`<span size=%q>%s%s</span>`, footerSize, c.updated(stale),
-		c.paint("fg-muted", " · "+html.EscapeString(r.Credit))))
+		c.paint(theme.DimText, " · "+html.EscapeString(r.Credit))))
 	return fmt.Sprintf(`<span size=%q>%s</span>`, cardSize, strings.Join(lines, "\n"))
 }
 
@@ -125,7 +125,7 @@ func (c card) sparkline(hours []reading.Hour) []string {
 		top.WriteString(c.paint(color, upper))
 		bottom.WriteString(c.paint(color, lower))
 		if h.Precip <= 0 {
-			precip.WriteString(c.paint("border", blocks[0]))
+			precip.WriteString(c.paint(theme.DimGraphic, blocks[0]))
 		} else {
 			precip.WriteString(c.paint("blue", blocks[int(math.Round(h.Precip*7))]))
 		}
@@ -138,10 +138,10 @@ func (c card) sparkline(hours []reading.Hour) []string {
 		wet = fmt.Sprintf("precip %s at %s", display.Percent(wettest.Precip), c.at(wettest.Time, "3 PM"))
 	}
 	return []string{
-		top.String() + "  " + c.paint("fg-muted", display.Degrees(warm)),
-		bottom.String() + "  " + c.paint("fg-muted", display.Degrees(cold)),
-		precip.String() + "  " + c.paint("fg-muted", wet),
-		c.paint("fg-muted", axis.String()),
+		top.String() + "  " + c.paint(theme.DimText, display.Degrees(warm)),
+		bottom.String() + "  " + c.paint(theme.DimText, display.Degrees(cold)),
+		precip.String() + "  " + c.paint(theme.DimText, wet),
+		c.paint(theme.DimText, axis.String()),
 	}
 }
 
@@ -181,7 +181,7 @@ func (c card) rangeBar(low, high, floor, ceiling float64) string {
 		if (t >= low && t <= high) || i == middle && high-low < step {
 			bar.WriteString(c.paint(theme.TemperatureColor(t, c.r.Units), "━"))
 		} else {
-			bar.WriteString(c.paint("border", "─"))
+			bar.WriteString(c.paint(theme.DimGraphic, "─"))
 		}
 	}
 	return bar.String()
@@ -192,7 +192,7 @@ func (c card) updated(stale bool) string {
 	if stale {
 		return c.paint("orange", "stale · Last reading "+at)
 	}
-	return c.paint("fg-muted", "updated "+at)
+	return c.paint(theme.DimText, "updated "+at)
 }
 
 func (c card) glyph(name string) string {

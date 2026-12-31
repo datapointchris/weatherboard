@@ -17,8 +17,9 @@ from.
 ## Constraints that must not regress
 
 - **weatherboard knows nothing of one person's setup.** Only the config file sets the place.
-  Units default to metric. A desktop with no waybar theme gets the page's own colors. Nothing
-  committed names a machine, a home location or a private path.
+  Units default to metric. A desktop with no waybar theme gets `theme.Fallback` on the page,
+  and a card in GTK's own tooltip colors. Nothing committed names a machine, a home location
+  or a private path.
 - **A failed request still shows the last reading.** A reading is reused for
   `reading.DefaultReuse` and shown stale for up to `reading.DefaultKeep`. After that, `bar`
   prints nothing so waybar hides the module. `bar` exits 0 in every case, because waybar shows
@@ -28,6 +29,12 @@ from.
   the page, with the bands in the reading's units. A second copy in TypeScript drifts.
   `web/src/forecast.ts` formats degrees itself, so it rounds half away from zero as
   `display.Degrees` does.
+- **Nothing dim takes a theme's muted color by name.** Secondary text draws in
+  `theme.DimText`, and a chart's track, baseline and markers in `theme.DimGraphic`. Each is fg
+  mixed into bg until it reaches its contrast in `theme.Dims`. Over 22 dark waybar themes,
+  measured in December 2026 by WCAG's contrast formula, `fg-muted` stood from 1.8:1 to 5.7:1
+  against `bg`, and `border` from 1.2:1. Panel outlines, grid lines and row separators stay on
+  `border`, because they are decoration.
 - **Every display carries Open-Meteo's credit.** Its data is CC BY 4.0. The reading holds the
   credit and the page it links to, so a provider change brings its own.
 - **The tooltip's sizes are each a share of the label's font.** Pango measures a percentage

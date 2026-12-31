@@ -582,6 +582,8 @@
       "bright-red": "#e82424",
       "bright-yellow": "#e6c384",
       "cyan": "#82ada5",
+      "dim-graphic": "#6c6a64",
+      "dim-text": "#aeaa97",
       "error": "#e82424",
       "fg": "#dcd7ba",
       "fg-bright": "#c8c093",
@@ -673,6 +675,6 @@
     "snow": "fg",
     "storm": "red"
   },
-  "unlisted_condition_color": "fg-muted",
+  "unlisted_condition_color": "dim-text",
   "shown_chance": 0.1
 }

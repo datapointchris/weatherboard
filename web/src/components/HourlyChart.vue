@@ -165,7 +165,7 @@
           :cx="xAt(hovered!)"
           :cy="yOf(hoveredHour.feels_like)"
           r="5"
-          :style="{ fill: paint('fg-muted') }" />
+          :style="{ fill: paint('dim-text') }" />
         <circle
           class="dot"
           :cx="xAt(hovered!)"
@@ -368,12 +368,12 @@ svg {
   stroke-width: 1;
 }
 .midnight {
-  stroke: var(--border);
+  stroke: var(--dim-graphic);
   stroke-width: 1.5;
   stroke-dasharray: 4 5;
 }
 .axis {
-  fill: var(--fg-muted);
+  fill: var(--dim-text);
   font-size: 15px;
 }
 .day {
@@ -389,7 +389,7 @@ svg {
 }
 .feels {
   fill: none;
-  stroke: var(--fg-muted);
+  stroke: var(--dim-text);
   stroke-width: 2;
   stroke-dasharray: 2 6;
   stroke-linecap: round;
@@ -399,7 +399,7 @@ svg {
   font-weight: 700;
 }
 .baseline {
-  stroke: var(--border);
+  stroke: var(--dim-graphic);
   stroke-width: 1.5;
 }
 .precip {
@@ -409,7 +409,7 @@ svg {
   font-size: 24px;
 }
 .cursor {
-  stroke: var(--fg-muted);
+  stroke: var(--dim-text);
   stroke-width: 1.5;
 }
 .dot {
@@ -434,7 +434,7 @@ svg {
   transform: translateX(calc(-100% - 1.2em));
 }
 .when {
-  color: var(--fg-muted);
+  color: var(--dim-text);
 }
 .line {
   display: flex;

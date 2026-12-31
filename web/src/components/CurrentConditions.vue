@@ -91,7 +91,7 @@ const today = computed(() => props.data.reading.days[0])
   font-weight: 700;
 }
 .details {
-  color: var(--fg-muted);
+  color: var(--dim-text);
 }
 .today {
   text-align: right;
