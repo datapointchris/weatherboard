@@ -61,13 +61,21 @@ func Read(ctx context.Context, client *http.Client, endpoint string, cfg config.
 	if err != nil {
 		return reading.Reading{}, err
 	}
+	// The endpoint is built in, so the error names no flag or file that chose it.
+	server := fmt.Sprintf("Open-Meteo at %s (built in)", request.URL.Host)
 	answer, err := client.Do(request)
 	if err != nil {
-		return reading.Reading{}, fmt.Errorf("no answer from Open-Meteo at %s: %w; `weatherboard show` tries again",
-			request.URL.Host, causeOf(err, client.Timeout))
+		cause := causeOf(err, client.Timeout)
+		if attempts := attemptsOf(err); attempts > 1 {
+			cause = fmt.Errorf("%w, %d attempts", cause, attempts)
+		}
+		if unreachable(err) {
+			return reading.Reading{}, fmt.Errorf("%w from %s: %w; `weatherboard show` tries again", ErrNoAnswer, server, cause)
+		}
+		return reading.Reading{}, fmt.Errorf("ask %s: %w", server, cause)
 	}
 	defer func() { _ = answer.Body.Close() }()
-	body, err := io.ReadAll(io.LimitReader(answer.Body, 4<<20))
+	body, err := io.ReadAll(io.LimitReader(answer.Body, largestAnswer))
 	if err != nil {
 		return reading.Reading{}, fmt.Errorf("read Open-Meteo's answer: %w", causeOf(err, client.Timeout))
 	}
@@ -76,6 +84,10 @@ func Read(ctx context.Context, client *http.Client, endpoint string, cfg config.
 			Reason string `json:"reason"`
 		}
 		_ = json.Unmarshal(body, &refusal)
+		if noAnswerStatus(answer.StatusCode) {
+			return reading.Reading{}, fmt.Errorf("%w from %s: it answered %s; `weatherboard show` tries again",
+				ErrNoAnswer, server, answer.Status)
+		}
 		return reading.Reading{}, fmt.Errorf("Open-Meteo answered %s: %s", answer.Status, refusal.Reason)
 	}
 	var parsed response

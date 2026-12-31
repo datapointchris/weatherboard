@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 	"runtime/debug"
 	"strings"
@@ -62,8 +61,11 @@ func exitCode(err error, stderr io.Writer) int {
 	if !errors.Is(err, goclikit.ErrReported) {
 		_, _ = fmt.Fprintf(stderr, "error: %v\n", err)
 	}
-	if errors.Is(err, goclikit.ErrUsage) {
+	switch {
+	case errors.Is(err, goclikit.ErrUsage):
 		return 2
+	case errors.Is(err, openmeteo.ErrNoAnswer):
+		return 4
 	}
 	return 1
 }
@@ -79,7 +81,12 @@ drawn by webviewrs. weatherboard show prints it as text.
 
 The place and units are set in a config file, and weatherboard config show names it.
 A reading is reused for %s. When Open-Meteo cannot be reached, the last reading
-is shown as stale for up to %s.`, inWords(reading.DefaultReuse), inWords(reading.DefaultKeep)),
+is shown as stale for up to %s.
+
+A request is tried %d times when Open-Meteo gives no answer. weatherboard exits 0 on
+success, 2 on a mistyped command, 4 when Open-Meteo gave no answer and no reading is kept,
+and 1 on any other failure. bar always exits 0.`, inWords(reading.DefaultReuse), inWords(reading.DefaultKeep),
+			openmeteo.RequestAttempts),
 		Example: `  weatherboard config show
   weatherboard bar
   weatherboard open
@@ -111,7 +118,7 @@ func currentReading(ctx context.Context) (config.Config, reading.Reading, bool, 
 	if err != nil {
 		return config.Config{}, reading.Reading{}, false, err
 	}
-	client := &http.Client{Timeout: 15 * time.Second}
+	client := openmeteo.NewClient(15 * time.Second)
 	r, stale, err := reading.DefaultStore().Get(ctx, cfg, func(ctx context.Context) (reading.Reading, error) {
 		return openmeteo.Read(ctx, client, openmeteo.Endpoint, cfg, time.Now())
 	})

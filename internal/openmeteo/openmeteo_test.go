@@ -2,9 +2,11 @@ package openmeteo
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -58,6 +60,26 @@ func TestReadNamesOpenMeteosReason(t *testing.T) {
 	_, err := Read(context.Background(), server.Client(), server.URL, config.Config{Units: config.Metric}, time.Now())
 	if err == nil || err.Error() != "Open-Meteo answered 400 Bad Request: Latitude must be in range of -90 to 90°." {
 		t.Fatalf("got %v", err)
+	}
+}
+
+// A server that answers 503 on every attempt is asked RequestAttempts times, and the failure is
+// marked as no answer, so the command exits 4.
+func TestReadRetriesAnUnansweredRequestThenReportsNoAnswer(t *testing.T) {
+	pause := pauseBeforeRetry
+	pauseBeforeRetry = func(int, *http.Response) time.Duration { return 0 }
+	t.Cleanup(func() { pauseBeforeRetry = pause })
+	var asked atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		asked.Add(1)
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer server.Close()
+
+	client := &http.Client{Timeout: 5 * time.Second, Transport: retryingTransport{next: server.Client().Transport}}
+	_, err := Read(context.Background(), client, server.URL, config.Config{Units: config.Metric}, time.Now())
+	if !errors.Is(err, ErrNoAnswer) || asked.Load() != RequestAttempts {
+		t.Fatalf("asked %d times, got %v", asked.Load(), err)
 	}
 }
 
